@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# kuse launcher - runs kuse from this folder's private Python environment.
+set -euo pipefail
+HERE="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
+PY="$HERE/.venv/bin/python"
+if [ ! -x "$PY" ]; then
+    echo "kuse is not installed yet. Run: $HERE/install.sh" >&2
+    exit 1
+fi
+export PYTHONPATH="$HERE${PYTHONPATH:+:$PYTHONPATH}"
+
+# Just added to the 'input' group but not logged out yet? Pick the group up for this process only.
+if [ "${1:-}" = "run" ] && ! id -nG | tr ' ' '\n' | grep -qx input \
+        && getent group input | cut -d: -f4 | tr ',' '\n' | grep -qx "$(id -un)"; then
+    printf 'exec %q -m kuse run\n' "$PY" | exec newgrp input
+fi
+exec "$PY" -m kuse "$@"

@@ -1,0 +1,27 @@
+[project]
+name = "kuse"
+version = "1.0.0"
+description = "Drive your desktop pointer with the keyboard: smart W/A/S/D jumps to clickable things (KDE Plasma 6, Wayland)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = ["evdev>=1.6"]  # PyGObject + AT-SPI come from the system packages (see README)
+keywords = ["kde", "plasma", "wayland", "accessibility", "keyboard", "mouse", "pointer"]
+classifiers = [
+    "Environment :: X11 Applications :: KDE",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Desktop Environment :: K Desktop Environment (KDE)",
+]
+
+[project.scripts]
+kuse = "kuse.main:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["kuse"]

@@ -1,0 +1,17 @@
+[Unit]
+Description=kuse - drive your pointer with the keyboard
+Documentation=file://@HERE@/README.md
+After=graphical-session.target
+PartOf=graphical-session.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+ExecStart=@HERE@/bin/kuse run
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=5
+
+[Install]
+WantedBy=graphical-session.target
