@@ -201,6 +201,7 @@ kuse is about 1,400 lines of Python:
 
 ```bash
 python3 tests/test_nav.py                 # quick checks, no desktop needed
+.venv/bin/python tests/test_smoke.py      # turns a test copy of kuse on; never moves the pointer
 .venv/bin/python tests/e2e_keys.py LOG    # drives a test copy of kuse with a virtual keyboard
 .venv/bin/python tests/e2e_menu.py LOG    # right-click menu handling (uses your panel)
 .venv/bin/python tests/e2e_glide.py LOG   # checks the glide animation

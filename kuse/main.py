@@ -93,34 +93,6 @@ class Keyboards:
         keys = d.capabilities().get(e.EV_KEY, [])
         return e.KEY_A in keys and e.KEY_SPACE in keys and not d.name.lower().startswith("kuse")
 
-    def _menu_update(self, st, before=None, first=False):
-        """Menu mode (WASD = arrows). KWin can briefly report no popup while Plasma takes focus,
-        so a menu only counts as closed when we closed it, or after MENU_GONE_AFTER without popups."""
-        popups, now = self._popups(st), time.time()
-        if popups:
-            self.menu_empty_since = None
-            if first:
-                self.menu = bool(self._popups(st, 60))  # a menu was already open when we started
-            elif before is not None and any(p not in before for p in popups):
-                self.menu = True                          # a popup opened after our click
-        elif self.menu:
-            if self.menu_closing or first:
-                self.menu = False
-            elif self.menu_empty_since is None:
-                self.menu_empty_since = now
-            elif now - self.menu_empty_since > MENU_GONE_AFTER:
-                self.menu = False
-        if not self.menu:
-            self.menu_empty_since = None
-        self.menu_closing = False
-
-    def schedule(self, *delays, replace=False):
-        """Queue rescans (debounced with replace=True, e.g. while scrolling)."""
-        if replace:
-            self.rescans.clear()
-        now = time.time()
-        self.rescans = sorted(set(self.rescans) | {now + d for d in delays})
-
     def sync(self):
         paths = set(list_devices())
         self.rejected &= paths
@@ -249,6 +221,34 @@ class Kuse:
             self.check_edit = False
             if self.scanner.focused_editable_at(st, self.x, self.y):
                 self.leave("typing")
+
+    def _menu_update(self, st, before=None, first=False):
+        """Menu mode (WASD = arrows). KWin can briefly report no popup while Plasma takes focus,
+        so a menu only counts as closed when we closed it, or after MENU_GONE_AFTER without popups."""
+        popups, now = self._popups(st), time.time()
+        if popups:
+            self.menu_empty_since = None
+            if first:
+                self.menu = bool(self._popups(st, 60))  # a menu was already open when we started
+            elif before is not None and any(p not in before for p in popups):
+                self.menu = True                          # a popup opened after our click
+        elif self.menu:
+            if self.menu_closing or first:
+                self.menu = False
+            elif self.menu_empty_since is None:
+                self.menu_empty_since = now
+            elif now - self.menu_empty_since > MENU_GONE_AFTER:
+                self.menu = False
+        if not self.menu:
+            self.menu_empty_since = None
+        self.menu_closing = False
+
+    def schedule(self, *delays, replace=False):
+        """Queue rescans (debounced with replace=True, e.g. while scrolling)."""
+        if replace:
+            self.rescans.clear()
+        now = time.time()
+        self.rescans = sorted(set(self.rescans) | {now + d for d in delays})
 
     def sync(self):
         """Pick up changes we didn't cause: touchpad moves, window switches, closed menus."""
